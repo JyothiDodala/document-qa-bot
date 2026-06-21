@@ -1,0 +1,35 @@
+Understanding Retrieval-Augmented Generation: A Technical Primer
+
+Introduction
+
+Retrieval-Augmented Generation, commonly abbreviated as RAG, is an architectural pattern that combines two distinct AI capabilities: information retrieval and natural language generation. The technique was first popularized in a 2020 research paper by Facebook AI Research (now Meta AI), which demonstrated that combining a parametric memory (the language model's trained weights) with a non-parametric memory (an external, searchable document index) produced more accurate and verifiable answers than either approach alone.
+
+Why RAG Matters for Enterprise Applications
+
+Large language models are trained on a fixed snapshot of internet text and cannot access information created after their training cutoff. They also cannot access private, proprietary, or internal company documents because such data was never part of their training set. This creates two practical problems for businesses: the model cannot answer questions about recent events, and it cannot answer questions about internal company knowledge such as HR policies, product documentation, or financial reports.
+
+RAG solves both problems by introducing a retrieval step before generation. When a user submits a query, the system first searches a custom-built index of documents to find the most semantically relevant passages. These passages are then inserted into the prompt sent to the language model, effectively giving the model "open book" access to information it was never trained on.
+
+The Embedding Process
+
+Central to RAG is the concept of vector embeddings. An embedding model converts a chunk of text into a high-dimensional numerical vector, typically with several hundred to a few thousand dimensions. Texts with similar meaning produce vectors that are close together in this vector space, even if they use completely different words. For example, the phrases "the company's earnings increased" and "revenue grew this quarter" would produce vectors that are close together despite sharing almost no exact words.
+
+This property allows for semantic search: instead of matching exact keywords, the system can find passages that are conceptually related to a user's question. When a user asks "How much did the company earn last year?", the retrieval system can find a passage about "annual revenue" even though the word "earn" never appears in the source document.
+
+Chunking Considerations
+
+Documents must be broken into smaller pieces, or chunks, before they can be embedded and indexed. This is necessary because embedding models have a maximum input length, and because smaller chunks produce more precise, targeted retrieval results. However, chunking introduces a tradeoff: chunks that are too small lose surrounding context, while chunks that are too large dilute the semantic signal and may contain irrelevant information alongside the relevant facts.
+
+A common best practice is to use a chunk size between 500 and 1500 characters, with an overlap of 10 to 20 percent between consecutive chunks. The overlap ensures that information sitting near a chunk boundary is not split awkwardly across two chunks, losing its context in both.
+
+Evaluating RAG System Quality
+
+Production RAG systems are typically evaluated along two independent axes: retrieval quality and generation quality. Retrieval quality measures whether the system successfully finds the most relevant passages for a given query, often measured using metrics like precision@k and recall@k. Generation quality measures whether the language model produces an accurate, well-grounded answer given the retrieved context, and is often evaluated using a combination of human review and automated faithfulness scoring, which checks whether every claim in the generated answer can be traced back to the source documents.
+
+Common Failure Modes
+
+Even well-built RAG systems can fail in predictable ways. Retrieval failure occurs when the relevant document exists in the index but the search step fails to surface it, often due to a vocabulary mismatch between the query and the source text. Hallucination despite grounding occurs when the language model is given correct context but still generates a claim not actually supported by that context, ignoring its instructions to stay grounded. Citation mismatch occurs when an answer is factually correct but attributes the information to the wrong source document or page, which can happen when multiple retrieved chunks contain similar information.
+
+Conclusion
+
+RAG has become the dominant architecture for building domain-specific AI assistants because it avoids the cost and complexity of fine-tuning a custom model while still providing accurate, verifiable, source-grounded answers. As vector databases and embedding models continue to improve, RAG pipelines are increasingly capable of handling large, heterogeneous document collections spanning thousands of files.
